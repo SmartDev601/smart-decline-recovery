@@ -1,0 +1,31 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: decline_recovery
+      POSTGRES_USER: yuno
+      POSTGRES_PASSWORD: yuno
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U yuno -d decline_recovery"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  app:
+    build: .
+    ports:
+      - "8081:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/decline_recovery
+      SPRING_DATASOURCE_USERNAME: yuno
+      SPRING_DATASOURCE_PASSWORD: yuno
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
